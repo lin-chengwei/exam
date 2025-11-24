@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>國高中國文素養測驗製作系統（可下載）</title>
+  <style>
+    :root{--bg:#fbfbff;--card:#fff;--accent:#1565c0}
+    body{font-family: "Noto Sans TC", system-ui, -apple-system, "Segoe UI", Roboto, Arial; margin:20px; background:var(--bg); color:#111}
+    header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+    h1{font-size:1.25rem;margin:0}
+    .container{display:flex;gap:16px}
+    .col{background:var(--card);padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(8,20,40,0.06);}
+    .col.wide{flex:1.6} .col.narrow{flex:0.8}
+    label{display:block;margin-top:8px;font-weight:600}
+    textarea{width:100%;height:140px;padding:8px;font-size:0.95rem;border:1px solid #e5e7eb;border-radius:6px}
+    input[type=file]{margin-top:6px}
+    .small{font-size:0.85rem;color:#555}
+    .btn{display:inline-block;padding:8px 12px;border-radius:8px;background:var(--accent);color:#fff;border:none;cursor:pointer;margin-top:8px}
+    .btn.secondary{background:#e6eefc;color:#06335a}
+    .question{border-left:4px solid var(--accent);padding:10px;margin-top:12px;background:#fff}
+    .meta{font-size:0.9rem;color:#333}
+    .choices{margin-top:8px}
+    .choice{margin:6px 0}
+    .export{margin-top:12px}
+    .flex-row{display:flex;gap:8px;align-items:center}
+    .chip{display:inline-block;padding:4px 8px;background:#eef3fb;border-radius:999px;font-size:0.85rem;color:#123}
+    .img-preview{max-width:100%;margin-top:8px;border:1px solid #ddd;border-radius:6px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    footer{margin-top:12px;color:#666;font-size:0.85rem}
+    select,input[type=text]{padding:6px;width:100%;border-radius:6px;border:1px solid #e5e7eb}
+    .hint{font-size:0.85rem;color:#444;margin-top:6px}
+    pre{white-space:pre-wrap;background:#f7f7f7;padding:8px;border-radius:6px}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    .text-block{border:1px dashed #e2e8f0;padding:8px;border-radius:8px;margin-bottom:8px}
+    .right{margin-left:auto}
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>國高中國文素養測驗製作系統（108課綱）</h1>
+      <div class="small">功能：多文本、跨文本、圖像/圖表、各題型、自動出題、亂數排題、匯出 HTML/JSON、列印為 PDF</div>
+    </div>
+    <div class="chip">版本：可下載單檔</div>
+  </header>
+
+  <div class="container" style="margin-top:12px">
+    <div class="col wide">
+      <label>多文本輸入（可新增或刪除）</label>
+      <div id="textContainer"><div class="text-block" id="t1">
+    <div style="display:flex;justify-content:space-between;align-items:center"><strong>文本 1</strong>
+      <div>
+        <button onclick="duplicateText('t1')" class="btn secondary">複製</button>
+        <button onclick="removeText('t1')" class="btn secondary">刪除</button>
+      </div>
+    </div>
+    <textarea data-id="t1" placeholder="請貼上文本（可為現代文、文言文或詩詞）"></textarea>
+  </div><div class="text-block" id="t2">
+    <div style="display:flex;justify-content:space-between;align-items:center"><strong>文本 2</strong>
+      <div>
+        <button onclick="duplicateText('t2')" class="btn secondary">複製</button>
+        <button onclick="removeText('t2')" class="btn secondary">刪除</button>
+      </div>
+    </div>
+    <textarea data-id="t2" placeholder="請貼上文本（可為現代文、文言文或詩詞）"></textarea>
+  </div><div class="text-block" id="t3">
+    <div style="display:flex;justify-content:space-between;align-items:center"><strong>文本 3</strong>
+      <div>
+        <button onclick="duplicateText('t3')" class="btn secondary">複製</button>
+        <button onclick="removeText('t3')" class="btn secondary">刪除</button>
+      </div>
+    </div>
+    <textarea data-id="t3" placeholder="請貼上文本（可為現代文、文言文或詩詞）"></textarea>
+  </div></div>
+      <div style="margin-top:8px;display:flex;gap:8px">
+        <button class="btn" id="addText">＋ 新增文本</button>
+        <button class="btn secondary" id="autoDetect">自動偵測段落並出題（每段一題）</button>
+        <button class="btn secondary" id="clearAll">清除所有文本</button>
+        <div class="right small">說明：每則文本可以是現代文、文言文或詩詞。</div>
+      </div>
+
+      <label style="margin-top:12px">插入圖片 / 圖表</label>
+      <input type="file" id="imgfile" accept="image/*">
+      <div id="imgbox"></div>
+
+      <label style="margin-top:10px">圖表資料（可選 - 用來生成圖表題）</label>
+      <textarea id="chartData" placeholder="貼上表格或 CSV（以逗號分隔），第一列為欄位名稱，例如：年份,數量\n2020,45\n2021,52"></textarea>
+
+      <label style="margin-top:10px">選擇題型（可複選）</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
+        <label><input type="checkbox" class="qtype" value="single"> 單選題</label>
+        <label><input type="checkbox" class="qtype" value="single_group"> 單選題組</label>
+        <label><input type="checkbox" class="qtype" value="multi"> 多選題</label>
+        <label><input type="checkbox" class="qtype" value="multi_group"> 多選題組</label>
+        <label><input type="checkbox" class="qtype" value="mix"> 混合題型（選擇＋簡答）</label>
+        <label><input type="checkbox" class="qtype" value="short"> 簡答題</label>
+        <label><input type="checkbox" class="qtype" value="open"> 開放式問答</label>
+      </div>
+
+      <div style="margin-top:10px;display:flex;gap:8px;align-items:center">
+        <label>題目數量（若自動偵測段落，會以段落數為上限）</label>
+        <input type="number" id="qcount" value="6" style="width:100px">
+        <label class="small">每題選項數</label>
+        <select id="optCount"><option value="3">3 個誘答（單選 4 選）</option><option value="4">4 個誘答（單選 5 選）</option></select>
+      </div>
+
+      <div style="margin-top:10px" class="controls">
+        <button class="btn" id="generate">產生題目草稿</button>
+        <button class="btn secondary" id="randomize">亂數化題目順序</button>
+        <button class="btn secondary" id="exportHtml">下載題卷 HTML</button>
+        <button class="btn secondary" id="exportJson">匯出 JSON</button>
+        <button class="btn secondary" id="downloadSystem">下載本系統 HTML 檔</button>
+        <button class="btn secondary" id="printPdf">列印 / 存成 PDF</button>
+      </div>
+
+      <div id="out" style="margin-top:12px"></div>
+    </div>
+
+    <div class="col narrow">
+      <label>已輸入文本預覽</label>
+      <div id="previewTexts" style="max-height:480px;overflow:auto;padding-top:8px"><div class="small">尚未輸入文本</div></div>
+
+      <label style="margin-top:10px">出題規則（勾選套用）</label>
+      <label><input type="checkbox" id="rule1" checked=""> 擷取訊息（事實性題目）</label>
+      <label><input type="checkbox" id="rule2" checked=""> 統整解釋（主旨、段落功能）</label>
+      <label><input type="checkbox" id="rule3" checked=""> 省思評鑑（價值判斷、立場）</label>
+
+      <label style="margin-top:12px">誘答類型（可全選）</label>
+      <div style="max-height:200px;overflow:auto">
+        <div><label><input type="checkbox" class="distr" checked=""> 混淆主詞</label></div>
+        <div><label><input type="checkbox" class="distr" checked=""> 混淆代詞</label></div>
+        <div><label><input type="checkbox" class="distr" checked=""> 混淆角色彼此關係</label></div>
+        <div><label><input type="checkbox" class="distr" checked=""> 混淆背景資訊（人、時、地、物）</label></div>
+        <div><label><input type="checkbox" class="distr" checked=""> 顛倒先後順序</label></div>
+        <div><label><input type="checkbox" class="distr" checked=""> 顛倒重要次序</label></div>
+        <div><label><input type="checkbox" class="distr" checked=""> 錯置因果</label></div>
+        <div><label><input type="checkbox" class="distr" checked=""> 錯置條件結果</label></div>
+        <div><label><input type="checkbox" class="distr" checked=""> 誤用選擇詞</label></div>
+        <div><label><input type="checkbox" class="distr" checked=""> 刪除轉折/例外/變化</label></div>
+        <div><label><input type="checkbox" class="distr" checked=""> 混淆兩者異同處</label></div>
+        <div><label><input type="checkbox" class="distr" checked=""> 以偏概全</label></div>
+        <div><label><input type="checkbox" class="distr" checked=""> 過度推論</label></div>
+        <div><label><input type="checkbox" class="distr" checked=""> 一詞多義誤用</label></div>
+        <div><label><input type="checkbox" class="distr" checked=""> 語氣誤導</label></div>
+        <div><label><input type="checkbox" class="distr" checked=""> 雙重否定/單層否定</label></div>
+        <div><label><input type="checkbox" class="distr" checked=""> 譬喻混淆為事實</label></div>
+        <div><label><input type="checkbox" class="distr" checked=""> 例子混淆為主旨</label></div>
+      </div>
+
+      <div style="margin-top:10px">
+        <button class="btn secondary" id="insertSample">插入示範文本與題目</button>
+      </div>
+
+      <footer>提示：產生的題目為草稿。請命題者審核選項的語病與內容正確性，再用作正式評量。</footer>
+    </div>
+  </div>
+
+<script>
+// Utilities
+function uid(n=6){return Math.random().toString(36).slice(2,2+n)}
+function escapeHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// Dynamic text blocks
+let textIndex = 0;
+const container = document.getElementById('textContainer');
+function addTextBlock(content=''){
+  textIndex++;
+  const id = 't'+textIndex;
+  const div = document.createElement('div');
+  div.className = 'text-block';
+  div.id = id;
+  div.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center"><strong>文本 ${textIndex}</strong>
+      <div>
+        <button onclick="duplicateText('${id}')" class="btn secondary">複製</button>
+        <button onclick="removeText('${id}')" class="btn secondary">刪除</button>
+      </div>
+    </div>
+    <textarea data-id="${id}" placeholder="請貼上文本（可為現代文、文言文或詩詞）">${escapeHtml(content)}</textarea>
+  `;
+  container.appendChild(div);
+  renderPreview();
+}
+function duplicateText(id){
+  const txt = document.querySelector('#'+id+' textarea').value;
+  addTextBlock(txt);
+}
+function removeText(id){
+  const el = document.getElementById(id); if(el) el.remove(); renderPreview(); }
+document.getElementById('addText').addEventListener('click', ()=>addTextBlock());
+document.getElementById('clearAll').addEventListener('click', ()=>{container.innerHTML=''; textIndex=0; renderPreview();});
+
+// default three blocks
+addTextBlock(); addTextBlock(); addTextBlock();
+
+// image preview
+const imgfile = document.getElementById('imgfile'); const imgbox = document.getElementById('imgbox'); let uploadedImageData = null;
+imgfile.addEventListener('change', e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=ev=>{ uploadedImageData=ev.target.result; imgbox.innerHTML=`<img src="${uploadedImageData}" class="img-preview">`; }; r.readAsDataURL(f); });
+
+// preview texts
+function getAllTexts(){ const areas = Array.from(document.querySelectorAll('#textContainer textarea')); return areas.map(a=>a.value.trim()).filter(Boolean); }
+function renderPreview(){ const arr = getAllTexts(); const box = document.getElementById('previewTexts'); if(arr.length===0){box.innerHTML='<div class="small">尚未輸入文本</div>'; return;} box.innerHTML = arr.map((p,i)=>`<div style="margin-bottom:8px"><strong>【文本 ${i+1}】</strong><pre>${escapeHtml(p)}</pre></div>`).join(''); }
+
+// split into paragraphs / sentences (naive)
+function splitParagraphs(text){
+  // split by double newline or single newline if long
+  return text.split(/\n\n+|\n/).map(s=>s.trim()).filter(Boolean);
+}
+function splitSentences(text){
+  return text.split(/[。！？；]/).map(s=>s.trim()).filter(Boolean);
+}
+
+// auto-detect paragraphs and produce one question per paragraph
+document.getElementById('autoDetect').addEventListener('click', ()=>{
+  const texts = getAllTexts(); if(texts.length===0){alert('請先輸入文本');return}
+  const paras = [];
+  texts.forEach((t, idx)=>{ const ps = splitParagraphs(t); ps.forEach(p=>paras.push({text:p,source:idx})); });
+  if(paras.length===0){alert('找不到段落');return}
+  // make simple questions per paragraph
+  const out = document.getElementById('out'); out.innerHTML='';
+  paras.forEach((p,i)=>{
+    const q = makeSingleChoice(i+1, `根據文本（第 ${p.source+1} 篇）之段落，哪一敘述最能符合段意：<br><em>${escapeHtml(p.text.slice(0,120))}</em>`, p.text.slice(0,80));
+    out.innerHTML += q;
+  });
+});
+
+// distractors
+const distractors = [
+  '混淆主詞','混淆代詞','混淆角色彼此關係','混淆背景資訊','顛倒先後順序','顛倒重要次序','錯置因果','錯置條件結果','誤用選擇詞','刪除轉折/例外/變化','混淆兩者異同處','以偏概全','過度推論','一詞多義誤用','語氣誤導','雙重否定/單層否定','譬喻混淆為事實','例子混淆為主旨'
+];
+function getSelectedDistrTypes(){ const boxes = Array.from(document.querySelectorAll('.distr')); return boxes.filter(b=>b.checked).map((b,i)=>distractors[i]); }
+
+// question generation helpers
+function pickKeySentences(texts, count){
+  const candidates=[];
+  texts.forEach((t, idx)=>{
+    const sents = splitSentences(t);
+    sents.forEach((s,i)=>{ let score = 0; if(s.length>20) score+=2; if(/主旨|因此|因為|所以|結論|然而|但|總之|主要/.test(s)) score+=3; if(/例如|舉例|比如|譬喻/.test(s)) score+=2; candidates.push({text:s,source:idx,score}); });
+  });
+  candidates.sort((a,b)=>b.score-a.score);
+  return candidates.slice(0, Math.max(count,1));
+}
+
+function generateDistractors(correct, types, n){ const out=[]; for(let i=0;i<n;i++){ const t = types[i % types.length] || types[0] || '一般錯答'; let d=''; switch(t){ case '混淆主詞': d = correct.replace(/(他|她|我|你|其|之|某人)/,'某人'); break; case '混淆代詞': d = correct.replace(/(他|她|之|其)/g,'之'); break; case '混淆角色彼此關係': d = correct + '（誤判角色關係）'; break; case '混淆背景資訊': d = '發生在其他背景：'+correct; break; case '顛倒先後順序': { const parts = correct.split(/[，,]/); d = parts.length>1 ? parts.slice(1).join('，') + '，' + parts[0] : correct + '（順序顛倒）'; } break; case '顛倒重要次序': d = '最重要的是文中次要部分'; break; case '錯置因果': d = '把結果當作原因。'; break; case '錯置條件結果': d = '把條件與結果顛倒。'; break; case '誤用選擇詞': d = correct.replace(/不是|而是|與其|寧可/g,'或是'); break; case '刪除轉折/例外/變化': d = correct.replace(/然而|但是|不過/g,''); break; case '混淆兩者異同處': d = '將 A 與 B 視為相同：'+correct; break; case '以偏概全': d = '文章陳述為普遍現象：'+correct; break; case '過度推論': d = correct + '（推論更廣泛結論）'; break; case '一詞多義誤用': d = correct.replace(/春|風|光/g,'其常見義'); break; case '語氣誤導': d = correct + '（語氣誇大）'; break; case '雙重否定/單層否定': d = correct + '（轉為肯定）'; break; case '譬喻混淆為事實': d = '把譬喻當成事實：'+correct; break; case '例子混淆為主旨': d = '以例子當主旨：'+correct; break; default: d = correct + '（相似但不正確）'; }
+    if(d.length>120) d = d.slice(0,120)+'…'; out.push(d); }
+  return out; }
+
+function makeSingleChoice(qid, prompt, correct, typeList=null, optCount=3){
+  const types = typeList || getSelectedDistrTypes(); const distracts = generateDistractors(correct, types.length?types:["一般錯誤"], optCount).slice(0,optCount);
+  const options = distracts.concat([correct]).map(o=>({id:uid(4),text:o})); options.sort(()=>Math.random()-0.5);
+  const correctIdx = options.findIndex(o=>o.text===correct);
+  return `\n  <div class="question" data-qid="${qid}">\n    <div><strong>題目 ${qid}（單選）</strong></div>\n    <div class="meta">${prompt}</div>\n    <div class="choices">${options.map((op,i)=>`<div class="choice"><label><input type="radio" name="q${qid}"> ${String.fromCharCode(65+i)}. ${escapeHtml(op.text)}</label></div>`).join('')}</div>\n    <div class="small">答案：${String.fromCharCode(65+correctIdx)}</div>\n  </div>\n`;
+}
+
+// main generate
+document.getElementById('generate').addEventListener('click', ()=>{
+  const texts = getAllTexts(); if(texts.length===0){alert('請先輸入文本');return}
+  const qcount = Math.max(1, parseInt(document.getElementById('qcount').value)||6);
+  const optCount = parseInt(document.getElementById('optCount').value) || 3;
+  const selectedQ = Array.from(document.querySelectorAll('.qtype')).filter(c=>c.checked).map(c=>c.value);
+  const keySents = pickKeySentences(texts, qcount);
+  const out = document.getElementById('out'); out.innerHTML='';
+  for(let i=0;i<qcount;i++){
+    const item = keySents[i] || {text: texts[0].slice(0,60), source:0};
+    const prompt = `依據文本（第 ${item.source+1} 篇）段落，哪一敘述最能符合下列內容：<br><em>${escapeHtml(item.text)}</em>`;
+    out.innerHTML += makeSingleChoice(i+1, prompt, item.text.slice(0,100), null, optCount);
+  }
+  renderPreview();
+});
+
+// randomize
+document.getElementById('randomize').addEventListener('click', ()=>{
+  const out = document.getElementById('out'); const nodes = Array.from(out.children); nodes.sort(()=>Math.random()-0.5); out.innerHTML=''; nodes.forEach(n=>out.appendChild(n));
+});
+
+// insert sample
+document.getElementById('insertSample').addEventListener('click', ()=>{
+  addTextBlock('羅生門（改寫）\n曾有人在羅生門下遇見了一位盜賊。盜賊說，若不搶劫就餓死；若搶劫則會被法律懲罰。這道德困境使得敘述者反覆自問：人性是善還是惡？');
+  addTextBlock('詩：夜歸（節錄）\n月上柳梢頭，人約黃昏後。');
+  renderPreview();
+});
+
+// export quiz html
+document.getElementById('exportHtml').addEventListener('click', ()=>{
+  const content = `<!doctype html><html><head><meta charset="utf-8"><title>題卷匯出</title><style>body{font-family:Arial;padding:18px}</style></head><body>` + document.getElementById('out').innerHTML + `</body></html>`;
+  const blob = new Blob([content], {type:'text/html'});
+  const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='題卷.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+});
+
+// export JSON
+document.getElementById('exportJson').addEventListener('click', ()=>{
+  const qs = Array.from(document.querySelectorAll('#out .question')).map((q,idx)=>({ id: idx+1, html: q.innerHTML }));
+  const blob = new Blob([JSON.stringify({generatedAt: new Date().toISOString(), questions: qs}, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='題卷.json'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+});
+
+// Download this system file (self-download)
+document.getElementById('downloadSystem').addEventListener('click', ()=>{
+  const content = '<!doctype html>\n' + document.documentElement.outerHTML;
+  const blob = new Blob([content], {type:'text/html'});
+  const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='國高中國文素養測驗系統.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+});
+
+// print to PDF
+document.getElementById('printPdf').addEventListener('click', ()=>{ window.print(); });
+
+</script>
+
+</body></html>
